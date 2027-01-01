@@ -12,6 +12,7 @@
   --card-text: #faf8ff;
   --hand-fill: #171614;
   --hand-outline: #111;
+  --hand-highlight: #fff;
   --second-hand-color: #c14238;
   font-family: var(--font-stack);
   background: var(--page-bg);
@@ -97,20 +98,23 @@ body[data-appearance="light"][data-theme="mint"] {
 }
 
 body[data-hand-color="light"] {
-  --hand-fill: #fffefa;
-  --hand-outline: #242322;
-  --second-hand-color: #fffefa;
+  --hand-fill: #dce0e5;
+  --hand-outline: #24282d;
+  --hand-highlight: #fff;
+  --second-hand-color: #dce0e5;
 }
 
 body[data-hand-color="gold"] {
   --hand-fill: #d4aa54;
   --hand-outline: #59431d;
+  --hand-highlight: #ffefbe;
   --second-hand-color: #d4aa54;
 }
 
 body[data-hand-color="accent"] {
   --hand-fill: var(--accent);
   --hand-outline: #26212f;
+  --hand-highlight: #fff;
   --second-hand-color: var(--accent);
 }
 
@@ -404,7 +408,7 @@ h1 {
   left: 50%;
   display: none;
   width: 33%;
-  height: 135%;
+  height: 112%;
   border: 1px solid rgb(255 255 255 / 28%);
   border-radius: 24px;
   background: linear-gradient(90deg, #85888c, #d9d9d6 24%, #aaaeb0 76%, #75787c);
@@ -419,7 +423,7 @@ h1 {
 .analog-case[data-design="sports"] .watch-band {
   display: block;
   width: 40%;
-  height: 150%;
+  height: 118%;
   border: 2px solid #3a3f46;
   border-radius: 22px;
   background: repeating-linear-gradient(0deg, #171a1e 0 10px, #30353b 10px 14px);
@@ -465,38 +469,6 @@ h1 {
   stroke-width: 0.45;
 }
 
-.calendar-window rect {
-  fill: #fff;
-  stroke: #716e67;
-  stroke-width: 0.35;
-}
-
-.calendar-window line {
-  stroke: #9b9891;
-  stroke-width: 0.3;
-}
-
-.calendar-weekday,
-.calendar-date {
-  fill: #211f1b;
-  font-family: var(--font-stack);
-  text-anchor: middle;
-}
-
-.calendar-weekday {
-  font-size: 1.7px;
-  font-weight: 650;
-}
-
-.calendar-date {
-  font-size: 3px;
-  font-weight: 700;
-}
-
-.calendar-change {
-  animation: calendar-roll 380ms ease-out;
-}
-
 .clock-tick {
   stroke: #272624;
   stroke-linecap: square;
@@ -523,28 +495,36 @@ h1 {
   transition: none;
 }
 
+.hand-highlight {
+  fill: none;
+  stroke: var(--hand-highlight);
+  stroke-linecap: round;
+  stroke-width: 0.35;
+  pointer-events: none;
+}
+
 .hour-hand,
 .minute-hand {
   fill: var(--hand-fill);
   stroke: var(--hand-outline);
   stroke-linejoin: round;
-  stroke-width: 0.35;
+  stroke-width: 0.55;
 }
 
 .minute-hand {
-  stroke-width: 0.3;
+  stroke-width: 0.42;
 }
 
 .second-hand-outline {
   stroke: var(--hand-outline);
   stroke-linecap: round;
-  stroke-width: 2;
+  stroke-width: 2.4;
 }
 
 .second-hand {
   stroke: var(--second-hand-color);
   stroke-linecap: round;
-  stroke-width: 1.05;
+  stroke-width: 1.25;
 }
 
 .clock-center {
@@ -566,6 +546,28 @@ h1 {
   color: var(--text);
   font-size: clamp(1.05rem, 2.5vw, 1.6rem);
   font-weight: 500;
+}
+
+body[data-clock-style="analog"] .date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin-top: 22px;
+  padding: 8px 18px;
+  border: 1px solid rgb(var(--accent-rgb) / 24%);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgb(var(--accent-rgb) / 10%), rgb(var(--accent-rgb) / 4%));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%), inset 0 1px rgb(255 255 255 / 8%);
+}
+
+.analog-clock[data-design="watch"] + .date,
+.analog-clock[data-design="sports"] + .date {
+  margin-top: clamp(44px, 5vw, 80px);
+}
+
+.date.calendar-change {
+  animation: date-roll 380ms ease-out;
 }
 
 .timezone,
@@ -853,7 +855,7 @@ body[data-appearance="light"] .primary-button {
   }
 }
 
-@keyframes calendar-roll {
+@keyframes date-roll {
   from {
     opacity: 0.2;
     transform: translateY(-1.2px);

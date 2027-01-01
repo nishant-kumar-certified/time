@@ -9,14 +9,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   month: "long",
   year: "numeric",
 });
-const weekdayFormatter = new Intl.DateTimeFormat("en-IN", {
-  timeZone,
-  weekday: "short",
-});
-const dayNumberFormatter = new Intl.DateTimeFormat("en-IN", {
-  timeZone,
-  day: "2-digit",
-});
 const digitElements = [
   document.querySelector("#hour-tens"),
   document.querySelector("#hour-ones"),
@@ -35,13 +27,12 @@ const dayPeriodElement = document.querySelector("#day-period");
 const analogClock = document.querySelector("#analog-clock");
 const analogCase = document.querySelector(".analog-case");
 const analogDayPeriodElement = document.querySelector("#analog-day-period");
-const analogCalendar = document.querySelector("#analog-calendar");
-const analogWeekday = document.querySelector("#analog-weekday");
-const analogDateDay = document.querySelector("#analog-date-day");
 const clockTicks = document.querySelector("#clock-ticks");
 const clockNumerals = document.querySelector("#clock-numerals");
 const hourHand = document.querySelector("#hour-hand");
+const hourHandHighlight = document.querySelector("#hour-hand-highlight");
 const minuteHand = document.querySelector("#minute-hand");
+const minuteHandHighlight = document.querySelector("#minute-hand-highlight");
 const secondHand = document.querySelector("#second-hand");
 const secondHandOutline = document.querySelector("#second-hand-outline");
 const modeToggle = document.querySelector("#mode-toggle");
@@ -118,22 +109,13 @@ function renderClock(now) {
   analogDayPeriodElement.textContent = dayPeriod;
   dayPeriodElement.hidden = !is12Hour || body.dataset.clockStyle !== "digital";
   analogDayPeriodElement.hidden = !is12Hour || body.dataset.clockStyle !== "analog";
-  dateElement.textContent = dateFormatter.format(now);
-  updateAnalogCalendar(now);
-}
-
-function updateAnalogCalendar(now) {
-  const weekday = weekdayFormatter.format(now).replace(".", "").toUpperCase();
-  const day = dayNumberFormatter.format(now);
-  if (analogWeekday.textContent === weekday && analogDateDay.textContent === day) {
-    return;
+  const formattedDate = dateFormatter.format(now);
+  if (dateElement.textContent !== formattedDate) {
+    dateElement.classList.remove("calendar-change");
+    dateElement.textContent = formattedDate;
+    void dateElement.offsetWidth;
+    dateElement.classList.add("calendar-change");
   }
-
-  analogCalendar.classList.remove("calendar-change");
-  analogWeekday.textContent = weekday;
-  analogDateDay.textContent = day;
-  void analogCalendar.getBoundingClientRect().width;
-  analogCalendar.classList.add("calendar-change");
 }
 
 function createAnalogFace() {
@@ -178,7 +160,9 @@ function renderAnalogHands() {
   const hourAngle = (hours + minutes / 60 + seconds / 3600) * 30;
 
   hourHand.setAttribute("transform", `rotate(${hourAngle} 50 50)`);
+  hourHandHighlight.setAttribute("transform", `rotate(${hourAngle} 50 50)`);
   minuteHand.setAttribute("transform", `rotate(${minuteAngle} 50 50)`);
+  minuteHandHighlight.setAttribute("transform", `rotate(${minuteAngle} 50 50)`);
   secondHandOutline.setAttribute("transform", `rotate(${seconds * 6} 50 50)`);
   secondHand.setAttribute("transform", `rotate(${seconds * 6} 50 50)`);
   analogAnimationFrame = window.requestAnimationFrame(renderAnalogHands);
@@ -286,6 +270,7 @@ function applySettings(settings) {
   setFont(settings.font);
   hourCycle = settings.timeFormat;
   timeFormatter = createTimeFormatter(hourCycle);
+  analogClock.dataset.design = settings.clockDesign;
   analogCase.dataset.design = settings.clockDesign;
   applyClockStyle(settings.clockStyle);
   renderClock(new Date());
