@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10121c">
+    <meta name="description" content="A live flip clock showing the current time in India Standard Time.">
+    <title>IST Flip Clock</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="clock" aria-label="India Standard Time clock">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> YOUR TIME IN INDIA</p>
+      <h1>IST Flip Clock</h1>
+
+      <section class="time" aria-label="Current time in India Standard Time">
+        <div class="time-group" aria-label="Hours">
+          <span class="digit" id="hour-tens">0</span>
+          <span class="digit" id="hour-ones">0</span>
+        </div>
+        <span class="separator" aria-hidden="true">:</span>
+        <div class="time-group" aria-label="Minutes">
+          <span class="digit" id="minute-tens">0</span>
+          <span class="digit" id="minute-ones">0</span>
+        </div>
+        <span class="separator" aria-hidden="true">:</span>
+        <div class="time-group seconds" aria-label="Seconds">
+          <span class="digit" id="second-tens">0</span>
+          <span class="digit" id="second-ones">0</span>
+        </div>
+      </section>
+
+      <p class="date" id="date" aria-live="polite"></p>
+      <p class="timezone">UTC+05:30 <span aria-hidden="true">·</span> Asia/Kolkata</p>
+    </main>
+  </body>
+</html>
