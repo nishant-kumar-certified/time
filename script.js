@@ -9,6 +9,14 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   month: "long",
   year: "numeric",
 });
+const weekdayFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone,
+  weekday: "short",
+});
+const dayNumberFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone,
+  day: "2-digit",
+});
 const digitElements = [
   document.querySelector("#hour-tens"),
   document.querySelector("#hour-ones"),
@@ -25,12 +33,17 @@ const pageTitle = document.querySelector("#page-title");
 const timeDisplay = document.querySelector("#time-display");
 const dayPeriodElement = document.querySelector("#day-period");
 const analogClock = document.querySelector("#analog-clock");
+const analogCase = document.querySelector(".analog-case");
 const analogDayPeriodElement = document.querySelector("#analog-day-period");
+const analogCalendar = document.querySelector("#analog-calendar");
+const analogWeekday = document.querySelector("#analog-weekday");
+const analogDateDay = document.querySelector("#analog-date-day");
 const clockTicks = document.querySelector("#clock-ticks");
 const clockNumerals = document.querySelector("#clock-numerals");
 const hourHand = document.querySelector("#hour-hand");
 const minuteHand = document.querySelector("#minute-hand");
 const secondHand = document.querySelector("#second-hand");
+const secondHandOutline = document.querySelector("#second-hand-outline");
 const modeToggle = document.querySelector("#mode-toggle");
 const modeToggleLabel = document.querySelector("#mode-toggle-label");
 const hourglass = document.querySelector("#hourglass");
@@ -61,6 +74,8 @@ const fontStacks = {
 const validThemes = ["violet", "ocean", "sunset", "mint"];
 const validAppearances = ["dark", "light"];
 const validClockStyles = ["digital", "analog"];
+const validClockDesigns = ["round", "square", "watch", "sports"];
+const validHandColors = ["dark", "light", "gold", "accent"];
 const zoomMin = 0.8;
 const zoomMax = 1.4;
 let pageZoom = Number(localStorage.getItem("clock-zoom")) || 1;
@@ -104,6 +119,21 @@ function renderClock(now) {
   dayPeriodElement.hidden = !is12Hour || body.dataset.clockStyle !== "digital";
   analogDayPeriodElement.hidden = !is12Hour || body.dataset.clockStyle !== "analog";
   dateElement.textContent = dateFormatter.format(now);
+  updateAnalogCalendar(now);
+}
+
+function updateAnalogCalendar(now) {
+  const weekday = weekdayFormatter.format(now).replace(".", "").toUpperCase();
+  const day = dayNumberFormatter.format(now);
+  if (analogWeekday.textContent === weekday && analogDateDay.textContent === day) {
+    return;
+  }
+
+  analogCalendar.classList.remove("calendar-change");
+  analogWeekday.textContent = weekday;
+  analogDateDay.textContent = day;
+  void analogCalendar.getBoundingClientRect().width;
+  analogCalendar.classList.add("calendar-change");
 }
 
 function createAnalogFace() {
@@ -149,6 +179,7 @@ function renderAnalogHands() {
 
   hourHand.setAttribute("transform", `rotate(${hourAngle} 50 50)`);
   minuteHand.setAttribute("transform", `rotate(${minuteAngle} 50 50)`);
+  secondHandOutline.setAttribute("transform", `rotate(${seconds * 6} 50 50)`);
   secondHand.setAttribute("transform", `rotate(${seconds * 6} 50 50)`);
   analogAnimationFrame = window.requestAnimationFrame(renderAnalogHands);
 }
@@ -202,6 +233,8 @@ function loadSettings() {
   const theme = localStorage.getItem("clock-theme");
   const font = localStorage.getItem("clock-font");
   const clockStyle = localStorage.getItem("clock-style");
+  const clockDesign = localStorage.getItem("clock-design");
+  const handColor = localStorage.getItem("clock-hand-color");
   const timeFormat = localStorage.getItem("clock-time-format");
 
   return {
@@ -209,6 +242,8 @@ function loadSettings() {
     theme: validThemes.includes(theme) ? theme : "violet",
     font: Object.hasOwn(fontStacks, font) ? font : "apple",
     clockStyle: validClockStyles.includes(clockStyle) ? clockStyle : "digital",
+    clockDesign: validClockDesigns.includes(clockDesign) ? clockDesign : "round",
+    handColor: validHandColors.includes(handColor) ? handColor : "dark",
     timeFormat: timeFormat === "h12" ? "h12" : "h23",
   };
 }
@@ -228,6 +263,8 @@ function readSettingsForm() {
     theme: document.querySelector("#theme-select").value,
     font: document.querySelector("#font-select").value,
     clockStyle: document.querySelector("#clock-style-select").value,
+    clockDesign: document.querySelector("#clock-design-select").value,
+    handColor: document.querySelector("#hand-color-select").value,
     timeFormat: document.querySelector("#time-format-select").value,
   };
 }
@@ -237,15 +274,19 @@ function setSettingsForm(settings) {
   document.querySelector("#theme-select").value = settings.theme;
   document.querySelector("#font-select").value = settings.font;
   document.querySelector("#clock-style-select").value = settings.clockStyle;
+  document.querySelector("#clock-design-select").value = settings.clockDesign;
+  document.querySelector("#hand-color-select").value = settings.handColor;
   document.querySelector("#time-format-select").value = settings.timeFormat;
 }
 
 function applySettings(settings) {
   body.dataset.appearance = settings.appearance;
   body.dataset.theme = settings.theme;
+  body.dataset.handColor = settings.handColor;
   setFont(settings.font);
   hourCycle = settings.timeFormat;
   timeFormatter = createTimeFormatter(hourCycle);
+  analogCase.dataset.design = settings.clockDesign;
   applyClockStyle(settings.clockStyle);
   renderClock(new Date());
 }
@@ -349,6 +390,8 @@ settingsSaveButton.addEventListener("click", () => {
   localStorage.setItem("clock-theme", settings.theme);
   localStorage.setItem("clock-font", settings.font);
   localStorage.setItem("clock-style", settings.clockStyle);
+  localStorage.setItem("clock-design", settings.clockDesign);
+  localStorage.setItem("clock-hand-color", settings.handColor);
   localStorage.setItem("clock-time-format", settings.timeFormat);
   settingsBaseline = settings;
   settingsSaveButton.hidden = true;

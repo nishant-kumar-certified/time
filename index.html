@@ -55,31 +55,41 @@
           <span class="day-period" id="day-period" hidden></span>
         </div>
         <div class="analog-clock" id="analog-clock" hidden>
-          <svg class="analog-face" viewBox="0 0 100 100" role="img" aria-label="Analog clock showing India Standard Time">
-            <defs>
-              <linearGradient id="bezel-gradient" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#fff"></stop>
-                <stop offset=".22" stop-color="#989ba0"></stop>
-                <stop offset=".43" stop-color="#fff"></stop>
-                <stop offset=".7" stop-color="#777a80"></stop>
-                <stop offset="1" stop-color="#fefefe"></stop>
-              </linearGradient>
-              <radialGradient id="dial-gradient" cx=".48" cy=".38" r=".72">
-                <stop offset="0" stop-color="#fff"></stop>
-                <stop offset="1" stop-color="#e9e8e4"></stop>
-              </radialGradient>
-            </defs>
-            <circle class="clock-bezel" cx="50" cy="50" r="49"></circle>
-            <circle class="clock-rim" cx="50" cy="50" r="46.5"></circle>
-            <circle class="clock-dial" cx="50" cy="50" r="44.5"></circle>
-            <g id="clock-ticks"></g>
-            <g id="clock-numerals"></g>
-            <path class="clock-hand hour-hand" id="hour-hand" d="M50 51 48.25 32 50 28.5 51.75 32Z"></path>
-            <path class="clock-hand minute-hand" id="minute-hand" d="M50 51 48.9 20 50 16.5 51.1 20Z"></path>
-            <line class="clock-hand second-hand" id="second-hand" x1="50" y1="56" x2="50" y2="12"></line>
-            <circle class="clock-center" cx="50" cy="50" r="2.2"></circle>
-            <circle class="clock-center-highlight" cx="50" cy="50" r="1"></circle>
-          </svg>
+          <div class="analog-case">
+            <div class="watch-band" aria-hidden="true"></div>
+            <svg class="analog-face" viewBox="0 0 100 100" role="img" aria-label="Analog clock showing India Standard Time">
+              <defs>
+                <linearGradient id="bezel-gradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fff"></stop>
+                  <stop offset=".22" stop-color="#989ba0"></stop>
+                  <stop offset=".43" stop-color="#fff"></stop>
+                  <stop offset=".7" stop-color="#777a80"></stop>
+                  <stop offset="1" stop-color="#fefefe"></stop>
+                </linearGradient>
+                <radialGradient id="dial-gradient" cx=".48" cy=".38" r=".72">
+                  <stop offset="0" stop-color="#fff"></stop>
+                  <stop offset="1" stop-color="#e9e8e4"></stop>
+                </radialGradient>
+              </defs>
+              <circle class="clock-bezel" cx="50" cy="50" r="49"></circle>
+              <circle class="clock-rim" cx="50" cy="50" r="46.5"></circle>
+              <circle class="clock-dial" cx="50" cy="50" r="44.5"></circle>
+              <g id="clock-ticks"></g>
+              <g id="clock-numerals"></g>
+              <g class="calendar-window" id="analog-calendar">
+                <rect x="63" y="46" width="15" height="8" rx="1.4"></rect>
+                <line x1="70.2" y1="46.7" x2="70.2" y2="53.3"></line>
+                <text class="calendar-weekday" id="analog-weekday" x="66.6" y="51.1">FRI</text>
+                <text class="calendar-date" id="analog-date-day" x="74" y="51.8">01</text>
+              </g>
+              <path class="clock-hand hour-hand" id="hour-hand" d="M50 52 47.6 32 50 27 52.4 32Z"></path>
+              <path class="clock-hand minute-hand" id="minute-hand" d="M50 52 47.9 20 50 15 52.1 20Z"></path>
+              <line class="clock-hand second-hand-outline" id="second-hand-outline" x1="50" y1="57" x2="50" y2="11"></line>
+              <line class="clock-hand second-hand" id="second-hand" x1="50" y1="57" x2="50" y2="11"></line>
+              <circle class="clock-center" cx="50" cy="50" r="2.5"></circle>
+              <circle class="clock-center-highlight" cx="50" cy="50" r="1.1"></circle>
+            </svg>
+          </div>
           <span class="day-period analog-day-period" id="analog-day-period" hidden></span>
         </div>
         <p class="date" id="date" aria-live="polite"></p>
@@ -159,6 +169,24 @@
           <select id="clock-style-select">
             <option value="digital">Digital</option>
             <option value="analog">Analog</option>
+          </select>
+        </label>
+        <label class="setting-field" for="clock-design-select">
+          <span>Analog design</span>
+          <select id="clock-design-select">
+            <option value="round">Classic round</option>
+            <option value="square">Square case</option>
+            <option value="watch">Wristwatch</option>
+            <option value="sports">Sports watch</option>
+          </select>
+        </label>
+        <label class="setting-field" for="hand-color-select">
+          <span>Hand color</span>
+          <select id="hand-color-select">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="gold">Gold</option>
+            <option value="accent">Theme accent</option>
           </select>
         </label>
         <label class="setting-field" for="time-format-select">

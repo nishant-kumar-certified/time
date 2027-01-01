@@ -10,6 +10,9 @@
   --text: #f5f3f7;
   --muted: #aaa1b7;
   --card-text: #faf8ff;
+  --hand-fill: #171614;
+  --hand-outline: #111;
+  --second-hand-color: #c14238;
   font-family: var(--font-stack);
   background: var(--page-bg);
   color: var(--text);
@@ -91,6 +94,24 @@ body[data-appearance="light"][data-theme="mint"] {
   --page-glow: 123 207 169;
   --accent: #187b60;
   --accent-rgb: 34 143 105;
+}
+
+body[data-hand-color="light"] {
+  --hand-fill: #fffefa;
+  --hand-outline: #242322;
+  --second-hand-color: #fffefa;
+}
+
+body[data-hand-color="gold"] {
+  --hand-fill: #d4aa54;
+  --hand-outline: #59431d;
+  --second-hand-color: #d4aa54;
+}
+
+body[data-hand-color="accent"] {
+  --hand-fill: var(--accent);
+  --hand-outline: #26212f;
+  --second-hand-color: var(--accent);
 }
 
 button,
@@ -344,12 +365,86 @@ h1 {
   width: 100%;
 }
 
+.analog-case {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.analog-case[data-design="square"] {
+  padding: 10px;
+  border: 5px solid #282a2f;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #51545a, #17191d);
+  box-shadow: 0 20px 54px rgb(0 0 0 / 30%), inset 0 1px rgb(255 255 255 / 20%);
+}
+
+.analog-case[data-design="watch"] {
+  padding: 7px;
+  border: 5px solid #8d9094;
+  border-radius: 27%;
+  background: linear-gradient(145deg, #f7f7f4, #9da0a2);
+  box-shadow: 0 22px 42px rgb(0 0 0 / 28%), inset 0 0 0 2px #fff;
+}
+
+.analog-case[data-design="sports"] {
+  padding: 16px;
+  border: 8px solid #262a30;
+  border-radius: 25%;
+  background: linear-gradient(145deg, #444a53, #171a1e);
+  box-shadow: 0 22px 48px rgb(0 0 0 / 32%), inset 0 0 0 2px rgb(255 255 255 / 12%);
+}
+
+.watch-band {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  display: none;
+  width: 33%;
+  height: 135%;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 24px;
+  background: linear-gradient(90deg, #85888c, #d9d9d6 24%, #aaaeb0 76%, #75787c);
+  box-shadow: 0 12px 20px rgb(0 0 0 / 25%);
+  transform: translate(-50%, -50%);
+}
+
+.analog-case[data-design="watch"] .watch-band {
+  display: block;
+}
+
+.analog-case[data-design="sports"] .watch-band {
+  display: block;
+  width: 40%;
+  height: 150%;
+  border: 2px solid #3a3f46;
+  border-radius: 22px;
+  background: repeating-linear-gradient(0deg, #171a1e 0 10px, #30353b 10px 14px);
+}
+
 .analog-face {
+  position: relative;
+  z-index: 1;
   display: block;
   width: min(42vw, 640px);
   min-width: 300px;
   overflow: visible;
   filter: drop-shadow(0 24px 40px rgb(0 0 0 / 24%));
+}
+
+.analog-case[data-design="square"] .analog-face {
+  width: min(40vw, 610px);
+}
+
+.analog-case[data-design="watch"] .analog-face {
+  width: min(39vw, 600px);
+}
+
+.analog-case[data-design="sports"] .analog-face {
+  width: min(38vw, 580px);
 }
 
 .clock-bezel {
@@ -368,6 +463,38 @@ h1 {
   fill: url("#dial-gradient");
   stroke: #d3d3ce;
   stroke-width: 0.45;
+}
+
+.calendar-window rect {
+  fill: #fff;
+  stroke: #716e67;
+  stroke-width: 0.35;
+}
+
+.calendar-window line {
+  stroke: #9b9891;
+  stroke-width: 0.3;
+}
+
+.calendar-weekday,
+.calendar-date {
+  fill: #211f1b;
+  font-family: var(--font-stack);
+  text-anchor: middle;
+}
+
+.calendar-weekday {
+  font-size: 1.7px;
+  font-weight: 650;
+}
+
+.calendar-date {
+  font-size: 3px;
+  font-weight: 700;
+}
+
+.calendar-change {
+  animation: calendar-roll 380ms ease-out;
 }
 
 .clock-tick {
@@ -398,20 +525,26 @@ h1 {
 
 .hour-hand,
 .minute-hand {
-  fill: #171614;
-  stroke: #111;
+  fill: var(--hand-fill);
+  stroke: var(--hand-outline);
   stroke-linejoin: round;
-  stroke-width: 0.2;
+  stroke-width: 0.35;
 }
 
 .minute-hand {
-  fill: #252321;
+  stroke-width: 0.3;
+}
+
+.second-hand-outline {
+  stroke: var(--hand-outline);
+  stroke-linecap: round;
+  stroke-width: 2;
 }
 
 .second-hand {
-  stroke: var(--accent);
+  stroke: var(--second-hand-color);
   stroke-linecap: round;
-  stroke-width: 0.55;
+  stroke-width: 1.05;
 }
 
 .clock-center {
@@ -588,6 +721,9 @@ body[data-appearance="light"] .primary-button {
 
 .settings-dialog {
   width: min(92vw, 440px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
   padding: 28px;
   border: 1px solid rgb(var(--accent-rgb) / 28%);
   border-radius: 22px;
@@ -717,6 +853,18 @@ body[data-appearance="light"] .primary-button {
   }
 }
 
+@keyframes calendar-roll {
+  from {
+    opacity: 0.2;
+    transform: translateY(-1.2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 600px) {
   body {
     padding: 16px 12px;
@@ -799,6 +947,26 @@ body[data-appearance="light"] .primary-button {
   .analog-face {
     width: min(78vw, 360px);
     min-width: 240px;
+  }
+
+  .analog-case[data-design="square"],
+  .analog-case[data-design="watch"] {
+    padding: 6px;
+  }
+
+  .analog-case[data-design="square"] .analog-face,
+  .analog-case[data-design="watch"] .analog-face {
+    width: min(68vw, 320px);
+    min-width: 220px;
+  }
+
+  .analog-case[data-design="sports"] {
+    padding: 10px;
+  }
+
+  .analog-case[data-design="sports"] .analog-face {
+    width: min(60vw, 300px);
+    min-width: 200px;
   }
 
   .analog-day-period {
