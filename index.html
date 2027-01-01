@@ -121,13 +121,13 @@
     </main>
 
     <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
-      <form method="dialog">
+      <form>
         <div class="dialog-heading">
           <div>
             <p class="dialog-eyebrow">MAKE IT YOURS</p>
             <h2 id="settings-title">Settings</h2>
           </div>
-          <button class="icon-button close-button" id="settings-close" type="submit" aria-label="Close settings">×</button>
+          <button class="icon-button close-button" id="settings-close" type="button" aria-label="Close settings">×</button>
         </div>
         <label class="setting-field" for="appearance-select">
           <span>Appearance</span>
@@ -168,6 +168,9 @@
             <option value="h12">12-hour (AM/PM)</option>
           </select>
         </label>
+        <div class="settings-footer">
+          <button class="primary-button" id="settings-save" type="button" hidden>Save changes</button>
+        </div>
       </form>
     </dialog>
   </body>

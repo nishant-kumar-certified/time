@@ -53,8 +53,8 @@ function createTimeFormatter(format) {
 }
 
 const fontStacks = {
-  apple: '"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif',
-  modern: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  apple: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
+  modern: 'Arial, "Helvetica Neue", Helvetica, sans-serif',
   serif: '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif',
   mono: '"SF Mono", "Cascadia Code", "Roboto Mono", monospace',
 };
@@ -70,6 +70,7 @@ let timerDuration = 0;
 let timerDeadline = 0;
 let timerTimeout = 0;
 let timerRunning = false;
+let settingsBaseline;
 
 function setClockDigits(digits) {
   digitElements.forEach((element, index) => {
@@ -196,26 +197,20 @@ function applyZoom() {
   localStorage.setItem("clock-zoom", pageZoom.toFixed(1));
 }
 
-function applyPreferences() {
+function loadSettings() {
   const appearance = localStorage.getItem("clock-appearance");
   const theme = localStorage.getItem("clock-theme");
   const font = localStorage.getItem("clock-font");
   const clockStyle = localStorage.getItem("clock-style");
+  const timeFormat = localStorage.getItem("clock-time-format");
 
-  if (validAppearances.includes(appearance)) {
-    body.dataset.appearance = appearance;
-  }
-  if (validThemes.includes(theme)) {
-    body.dataset.theme = theme;
-  }
-  setFont(Object.hasOwn(fontStacks, font) ? font : "apple");
-  body.dataset.clockStyle = validClockStyles.includes(clockStyle) ? clockStyle : "digital";
-
-  document.querySelector("#appearance-select").value = body.dataset.appearance;
-  document.querySelector("#theme-select").value = body.dataset.theme;
-  document.querySelector("#font-select").value = Object.hasOwn(fontStacks, font) ? font : "apple";
-  document.querySelector("#clock-style-select").value = body.dataset.clockStyle;
-  document.querySelector("#time-format-select").value = hourCycle;
+  return {
+    appearance: validAppearances.includes(appearance) ? appearance : "dark",
+    theme: validThemes.includes(theme) ? theme : "violet",
+    font: Object.hasOwn(fontStacks, font) ? font : "apple",
+    clockStyle: validClockStyles.includes(clockStyle) ? clockStyle : "digital",
+    timeFormat: timeFormat === "h12" ? "h12" : "h23",
+  };
 }
 
 function setFont(font) {
@@ -225,6 +220,38 @@ function setFont(font) {
 
   document.documentElement.style.setProperty("--font-stack", fontStacks[font]);
   body.dataset.font = font;
+}
+
+function readSettingsForm() {
+  return {
+    appearance: document.querySelector("#appearance-select").value,
+    theme: document.querySelector("#theme-select").value,
+    font: document.querySelector("#font-select").value,
+    clockStyle: document.querySelector("#clock-style-select").value,
+    timeFormat: document.querySelector("#time-format-select").value,
+  };
+}
+
+function setSettingsForm(settings) {
+  document.querySelector("#appearance-select").value = settings.appearance;
+  document.querySelector("#theme-select").value = settings.theme;
+  document.querySelector("#font-select").value = settings.font;
+  document.querySelector("#clock-style-select").value = settings.clockStyle;
+  document.querySelector("#time-format-select").value = settings.timeFormat;
+}
+
+function applySettings(settings) {
+  body.dataset.appearance = settings.appearance;
+  body.dataset.theme = settings.theme;
+  setFont(settings.font);
+  hourCycle = settings.timeFormat;
+  timeFormatter = createTimeFormatter(hourCycle);
+  applyClockStyle(settings.clockStyle);
+  renderClock(new Date());
+}
+
+function settingsMatch(left, right) {
+  return Object.keys(left).every((key) => left[key] === right[key]);
 }
 
 function timerDurationFromInputs() {
@@ -288,37 +315,44 @@ document.querySelector("#zoom-in").addEventListener("click", () => {
 });
 
 const settingsDialog = document.querySelector("#settings-dialog");
+const settingsSaveButton = document.querySelector("#settings-save");
+const settingSelects = [...settingsDialog.querySelectorAll("select")];
+
 document.querySelector("#settings-open").addEventListener("click", () => {
+  settingsBaseline = loadSettings();
+  setSettingsForm(settingsBaseline);
+  settingsSaveButton.hidden = true;
   settingsDialog.showModal();
 });
 document.querySelector("#settings-close").addEventListener("click", () => {
+  setSettingsForm(settingsBaseline);
+  applySettings(settingsBaseline);
+  settingsSaveButton.hidden = true;
   settingsDialog.close();
 });
 
-document.querySelector("#appearance-select").addEventListener("change", (event) => {
-  body.dataset.appearance = event.currentTarget.value;
-  localStorage.setItem("clock-appearance", event.currentTarget.value);
+settingsDialog.addEventListener("cancel", () => {
+  setSettingsForm(settingsBaseline);
+  applySettings(settingsBaseline);
+  settingsSaveButton.hidden = true;
 });
-document.querySelector("#theme-select").addEventListener("change", (event) => {
-  body.dataset.theme = event.currentTarget.value;
-  localStorage.setItem("clock-theme", event.currentTarget.value);
+settingSelects.forEach((select) => {
+  select.addEventListener("change", () => {
+    const draft = readSettingsForm();
+    applySettings(draft);
+    settingsSaveButton.hidden = settingsMatch(draft, settingsBaseline);
+  });
 });
-document.querySelector("#font-select").addEventListener("change", (event) => {
-  const font = event.currentTarget.value;
-  setFont(font);
-  localStorage.setItem("clock-font", font);
-});
-document.querySelector("#clock-style-select").addEventListener("change", (event) => {
-  const style = validClockStyles.includes(event.currentTarget.value) ? event.currentTarget.value : "digital";
-  applyClockStyle(style);
-  renderClock(new Date());
-  localStorage.setItem("clock-style", style);
-});
-document.querySelector("#time-format-select").addEventListener("change", (event) => {
-  hourCycle = event.currentTarget.value === "h12" ? "h12" : "h23";
-  timeFormatter = createTimeFormatter(hourCycle);
-  localStorage.setItem("clock-time-format", hourCycle);
-  renderClock(new Date());
+settingsSaveButton.addEventListener("click", () => {
+  const settings = readSettingsForm();
+  localStorage.setItem("clock-appearance", settings.appearance);
+  localStorage.setItem("clock-theme", settings.theme);
+  localStorage.setItem("clock-font", settings.font);
+  localStorage.setItem("clock-style", settings.clockStyle);
+  localStorage.setItem("clock-time-format", settings.timeFormat);
+  settingsBaseline = settings;
+  settingsSaveButton.hidden = true;
+  settingsDialog.close();
 });
 
 modeToggle.addEventListener("click", () => {
@@ -380,8 +414,9 @@ timerInputs.forEach((input) => input.addEventListener("input", updateTimerFromIn
 const savedZoom = Number(localStorage.getItem("clock-zoom"));
 pageZoom = Number.isFinite(savedZoom) && savedZoom >= zoomMin && savedZoom <= zoomMax ? savedZoom : 1;
 applyZoom();
-applyPreferences();
 createAnalogFace();
-applyClockStyle(body.dataset.clockStyle);
+settingsBaseline = loadSettings();
+setSettingsForm(settingsBaseline);
+applySettings(settingsBaseline);
 updateClock();
 updateTimerFromInputs();

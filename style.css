@@ -609,6 +609,16 @@ body[data-appearance="light"] .primary-button {
   gap: 18px;
 }
 
+.settings-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.settings-dialog .primary-button[hidden] {
+  display: none;
+}
+
 .dialog-heading {
   display: flex;
   align-items: flex-start;
