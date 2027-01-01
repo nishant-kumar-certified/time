@@ -4,36 +4,128 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10121c">
-    <meta name="description" content="A live flip clock showing the current time in India Standard Time.">
-    <title>IST Flip Clock</title>
+    <meta name="description" content="A live IST clock and countdown timer with customizable themes.">
+    <title>IST Flip Clock & Timer</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
   </head>
-  <body>
-    <main class="clock" aria-label="India Standard Time clock">
-      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> YOUR TIME IN INDIA</p>
-      <h1>IST Flip Clock</h1>
+  <body data-appearance="dark" data-theme="violet">
+    <main class="clock" aria-label="India Standard Time clock and timer">
+      <header class="topbar" aria-label="Clock controls">
+        <div class="zoom-controls" aria-label="Page zoom">
+          <button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <span class="zoom-label" id="zoom-label" aria-live="polite">100%</span>
+          <button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        </div>
+        <div class="topbar-actions">
+          <button class="toolbar-button mode-button" id="mode-toggle" type="button" aria-label="Open timer">
+            <span aria-hidden="true">⌛</span>
+            <span id="mode-toggle-label">Timer</span>
+          </button>
+          <button class="toolbar-button settings-button" id="settings-open" type="button" aria-haspopup="dialog">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"></path>
+              <path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.9 7.9 0 0 1-1.6.9l-.3 1.5h-3l-.3-1.5a7.9 7.9 0 0 1-1.6-.9l-1.4.5-1.5-2.6 1.1-.9a7.4 7.4 0 0 1 0-1.9l-1.1-.9 1.5-2.6 1.4.5a7.9 7.9 0 0 1 1.6-.9l.3-1.5h3l.3 1.5a7.9 7.9 0 0 1 1.6.9l1.4-.5 1.5 2.6-1.1.9a7.4 7.4 0 0 1 0 1.9Z"></path>
+            </svg>
+            Settings
+          </button>
+        </div>
+      </header>
 
-      <section class="time" aria-label="Current time in India Standard Time">
-        <div class="time-group" aria-label="Hours">
-          <span class="digit" id="hour-tens"><span class="digit-value">0</span></span>
-          <span class="digit" id="hour-ones"><span class="digit-value">0</span></span>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> YOUR TIME IN INDIA</p>
+      <h1 id="page-title">IST Flip Clock</h1>
+
+      <section class="clock-view" id="clock-view" aria-label="Current time in India Standard Time">
+        <div class="time">
+          <div class="time-group" aria-label="Hours">
+            <span class="digit" id="hour-tens"><span class="digit-value">0</span></span>
+            <span class="digit" id="hour-ones"><span class="digit-value">0</span></span>
+          </div>
+          <span class="separator" aria-hidden="true">:</span>
+          <div class="time-group" aria-label="Minutes">
+            <span class="digit" id="minute-tens"><span class="digit-value">0</span></span>
+            <span class="digit" id="minute-ones"><span class="digit-value">0</span></span>
+          </div>
+          <span class="separator" aria-hidden="true">:</span>
+          <div class="time-group seconds" aria-label="Seconds">
+            <span class="digit" id="second-tens"><span class="digit-value">0</span></span>
+            <span class="digit" id="second-ones"><span class="digit-value">0</span></span>
+          </div>
         </div>
-        <span class="separator" aria-hidden="true">:</span>
-        <div class="time-group" aria-label="Minutes">
-          <span class="digit" id="minute-tens"><span class="digit-value">0</span></span>
-          <span class="digit" id="minute-ones"><span class="digit-value">0</span></span>
-        </div>
-        <span class="separator" aria-hidden="true">:</span>
-        <div class="time-group seconds" aria-label="Seconds">
-          <span class="digit" id="second-tens"><span class="digit-value">0</span></span>
-          <span class="digit" id="second-ones"><span class="digit-value">0</span></span>
-        </div>
+        <p class="date" id="date" aria-live="polite"></p>
+        <p class="timezone">UTC+05:30 <span aria-hidden="true">·</span> Asia/Kolkata</p>
       </section>
 
-      <p class="date" id="date" aria-live="polite"></p>
-      <p class="timezone">UTC+05:30 <span aria-hidden="true">·</span> Asia/Kolkata</p>
+      <section class="timer-view" id="timer-view" aria-label="Countdown timer" hidden>
+        <div class="hourglass" id="hourglass" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path class="glass-outline" d="M18 8h28M18 56h28M21 10c0 11 4 17 11 22-7 5-11 11-11 22m22-44c0 11-4 17-11 22 7 5 11 11 11 22"></path>
+            <path class="sand-top" d="M24 14h16c0 6-3 10-8 14-5-4-8-8-8-14Z"></path>
+            <path class="sand-bottom" d="M24 50h16c0-6-3-10-8-14-5 4-8 8-8 14Z"></path>
+            <path class="sand-stream" d="M32 29v6"></path>
+          </svg>
+        </div>
+        <output class="timer-readout" id="timer-readout" aria-live="off">00:05:00</output>
+        <div class="timer-inputs" aria-label="Timer duration">
+          <label>
+            <span>Hours</span>
+            <input id="timer-hours" type="number" min="0" max="99" value="0" inputmode="numeric">
+          </label>
+          <span class="input-separator" aria-hidden="true">:</span>
+          <label>
+            <span>Minutes</span>
+            <input id="timer-minutes" type="number" min="0" max="59" value="5" inputmode="numeric">
+          </label>
+          <span class="input-separator" aria-hidden="true">:</span>
+          <label>
+            <span>Seconds</span>
+            <input id="timer-seconds" type="number" min="0" max="59" value="0" inputmode="numeric">
+          </label>
+        </div>
+        <div class="timer-actions">
+          <button class="primary-button" id="timer-start" type="button">Start timer</button>
+          <button class="secondary-button" id="timer-reset" type="button">Reset</button>
+        </div>
+        <p class="timer-status" id="timer-status" role="status" aria-live="polite">Set a duration, then start.</p>
+      </section>
     </main>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="dialog-eyebrow">MAKE IT YOURS</p>
+            <h2 id="settings-title">Settings</h2>
+          </div>
+          <button class="icon-button close-button" id="settings-close" type="submit" aria-label="Close settings">×</button>
+        </div>
+        <label class="setting-field" for="appearance-select">
+          <span>Appearance</span>
+          <select id="appearance-select">
+            <option value="dark">Dark</option>
+            <option value="light">Day</option>
+          </select>
+        </label>
+        <label class="setting-field" for="theme-select">
+          <span>Gradient theme</span>
+          <select id="theme-select">
+            <option value="violet">Violet glow</option>
+            <option value="ocean">Ocean blue</option>
+            <option value="sunset">Sunset</option>
+            <option value="mint">Mint garden</option>
+          </select>
+        </label>
+        <label class="setting-field" for="font-select">
+          <span>Font</span>
+          <select id="font-select">
+            <option value="apple">Apple system</option>
+            <option value="modern">Modern sans</option>
+            <option value="serif">Classic serif</option>
+            <option value="mono">Monospace</option>
+          </select>
+        </label>
+      </form>
+    </dialog>
   </body>
 </html>
