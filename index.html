@@ -37,7 +37,7 @@
       <h1 id="page-title">IST Flip Clock</h1>
 
       <section class="clock-view" id="clock-view" aria-label="Current time in India Standard Time">
-        <div class="time" id="time-display" data-format="24">
+        <div class="time" id="time-display" data-format="h23">
           <div class="time-group" aria-label="Hours">
             <span class="digit" id="hour-tens"><span class="digit-value">0</span></span>
             <span class="digit" id="hour-ones"><span class="digit-value">0</span></span>
@@ -53,6 +53,34 @@
             <span class="digit" id="second-ones"><span class="digit-value">0</span></span>
           </div>
           <span class="day-period" id="day-period" hidden></span>
+        </div>
+        <div class="analog-clock" id="analog-clock" hidden>
+          <svg class="analog-face" viewBox="0 0 100 100" role="img" aria-label="Analog clock showing India Standard Time">
+            <defs>
+              <linearGradient id="bezel-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff"></stop>
+                <stop offset=".22" stop-color="#989ba0"></stop>
+                <stop offset=".43" stop-color="#fff"></stop>
+                <stop offset=".7" stop-color="#777a80"></stop>
+                <stop offset="1" stop-color="#fefefe"></stop>
+              </linearGradient>
+              <radialGradient id="dial-gradient" cx=".48" cy=".38" r=".72">
+                <stop offset="0" stop-color="#fff"></stop>
+                <stop offset="1" stop-color="#e9e8e4"></stop>
+              </radialGradient>
+            </defs>
+            <circle class="clock-bezel" cx="50" cy="50" r="49"></circle>
+            <circle class="clock-rim" cx="50" cy="50" r="46.5"></circle>
+            <circle class="clock-dial" cx="50" cy="50" r="44.5"></circle>
+            <g id="clock-ticks"></g>
+            <g id="clock-numerals"></g>
+            <path class="clock-hand hour-hand" id="hour-hand" d="M50 51 48.25 32 50 28.5 51.75 32Z"></path>
+            <path class="clock-hand minute-hand" id="minute-hand" d="M50 51 48.9 20 50 16.5 51.1 20Z"></path>
+            <line class="clock-hand second-hand" id="second-hand" x1="50" y1="56" x2="50" y2="12"></line>
+            <circle class="clock-center" cx="50" cy="50" r="2.2"></circle>
+            <circle class="clock-center-highlight" cx="50" cy="50" r="1"></circle>
+          </svg>
+          <span class="day-period analog-day-period" id="analog-day-period" hidden></span>
         </div>
         <p class="date" id="date" aria-live="polite"></p>
         <p class="timezone">UTC+05:30 <span aria-hidden="true">·</span> Asia/Kolkata</p>
@@ -124,6 +152,13 @@
             <option value="modern">Modern sans</option>
             <option value="serif">Classic serif</option>
             <option value="mono">Monospace</option>
+          </select>
+        </label>
+        <label class="setting-field" for="clock-style-select">
+          <span>Clock style</span>
+          <select id="clock-style-select">
+            <option value="digital">Digital</option>
+            <option value="analog">Analog</option>
           </select>
         </label>
         <label class="setting-field" for="time-format-select">

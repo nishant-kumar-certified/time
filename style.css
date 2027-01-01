@@ -33,6 +33,7 @@ body {
   display: grid;
   place-items: center;
   padding: 28px;
+  font-family: var(--font-stack);
   background:
     radial-gradient(ellipse at 50% 43%, rgb(var(--page-glow) / 24%), transparent 56%),
     var(--page-bg);
@@ -326,8 +327,105 @@ h1 {
   display: none;
 }
 
+.time[hidden],
+.analog-clock[hidden] {
+  display: none;
+}
+
 .time[data-format="h12"] .digit {
   width: clamp(64px, 7.4vw, 136px);
+}
+
+.analog-clock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 26px);
+  width: 100%;
+}
+
+.analog-face {
+  display: block;
+  width: min(42vw, 640px);
+  min-width: 300px;
+  overflow: visible;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 24%));
+}
+
+.clock-bezel {
+  fill: url("#bezel-gradient");
+  stroke: #777a7e;
+  stroke-width: 0.6;
+}
+
+.clock-rim {
+  fill: #fcfcfa;
+  stroke: #b8bab9;
+  stroke-width: 0.65;
+}
+
+.clock-dial {
+  fill: url("#dial-gradient");
+  stroke: #d3d3ce;
+  stroke-width: 0.45;
+}
+
+.clock-tick {
+  stroke: #272624;
+  stroke-linecap: square;
+}
+
+.clock-tick.major {
+  stroke-width: 0.75;
+}
+
+.clock-tick.minor {
+  stroke-width: 0.34;
+}
+
+.clock-numeral {
+  fill: #171614;
+  font-family: var(--font-stack);
+  font-size: 5px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.clock-hand {
+  transition: none;
+}
+
+.hour-hand,
+.minute-hand {
+  fill: #171614;
+  stroke: #111;
+  stroke-linejoin: round;
+  stroke-width: 0.2;
+}
+
+.minute-hand {
+  fill: #252321;
+}
+
+.second-hand {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-width: 0.55;
+}
+
+.clock-center {
+  fill: #bc8b38;
+  stroke: #5d451f;
+  stroke-width: 0.45;
+}
+
+.clock-center-highlight {
+  fill: #fff0b7;
+}
+
+.analog-day-period {
+  padding-bottom: 1.2em;
 }
 
 .date {
@@ -682,6 +780,19 @@ body[data-appearance="light"] .primary-button {
   .day-period {
     padding-bottom: 0.45em;
     font-size: clamp(0.72rem, 3vw, 1rem);
+  }
+
+  .analog-clock {
+    gap: 8px;
+  }
+
+  .analog-face {
+    width: min(78vw, 360px);
+    min-width: 240px;
+  }
+
+  .analog-day-period {
+    padding-bottom: 1.1em;
   }
 
   .date {

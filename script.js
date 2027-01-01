@@ -24,6 +24,13 @@ const timerView = document.querySelector("#timer-view");
 const pageTitle = document.querySelector("#page-title");
 const timeDisplay = document.querySelector("#time-display");
 const dayPeriodElement = document.querySelector("#day-period");
+const analogClock = document.querySelector("#analog-clock");
+const analogDayPeriodElement = document.querySelector("#analog-day-period");
+const clockTicks = document.querySelector("#clock-ticks");
+const clockNumerals = document.querySelector("#clock-numerals");
+const hourHand = document.querySelector("#hour-hand");
+const minuteHand = document.querySelector("#minute-hand");
+const secondHand = document.querySelector("#second-hand");
 const modeToggle = document.querySelector("#mode-toggle");
 const modeToggleLabel = document.querySelector("#mode-toggle-label");
 const hourglass = document.querySelector("#hourglass");
@@ -53,9 +60,11 @@ const fontStacks = {
 };
 const validThemes = ["violet", "ocean", "sunset", "mint"];
 const validAppearances = ["dark", "light"];
+const validClockStyles = ["digital", "analog"];
 const zoomMin = 0.8;
 const zoomMax = 1.4;
 let pageZoom = Number(localStorage.getItem("clock-zoom")) || 1;
+let analogAnimationFrame = null;
 let timerRemaining = 0;
 let timerDuration = 0;
 let timerDeadline = 0;
@@ -88,9 +97,89 @@ function renderClock(now) {
   ]);
   const is12Hour = hourCycle === "h12";
   timeDisplay.dataset.format = is12Hour ? "h12" : "h23";
-  dayPeriodElement.hidden = !is12Hour;
-  dayPeriodElement.textContent = is12Hour ? parts.dayPeriod.toUpperCase() : "";
+  const dayPeriod = is12Hour ? parts.dayPeriod.toUpperCase() : "";
+  dayPeriodElement.textContent = dayPeriod;
+  analogDayPeriodElement.textContent = dayPeriod;
+  dayPeriodElement.hidden = !is12Hour || body.dataset.clockStyle !== "digital";
+  analogDayPeriodElement.hidden = !is12Hour || body.dataset.clockStyle !== "analog";
   dateElement.textContent = dateFormatter.format(now);
+}
+
+function createAnalogFace() {
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const marks = document.createDocumentFragment();
+  const numerals = document.createDocumentFragment();
+
+  for (let index = 0; index < 60; index += 1) {
+    const angle = (index / 60) * Math.PI * 2 - Math.PI / 2;
+    const major = index % 5 === 0;
+    const outerRadius = 40.8;
+    const innerRadius = major ? 37.4 : 39.1;
+    const tick = document.createElementNS(svgNamespace, "line");
+    tick.setAttribute("x1", String(50 + Math.cos(angle) * innerRadius));
+    tick.setAttribute("y1", String(50 + Math.sin(angle) * innerRadius));
+    tick.setAttribute("x2", String(50 + Math.cos(angle) * outerRadius));
+    tick.setAttribute("y2", String(50 + Math.sin(angle) * outerRadius));
+    tick.setAttribute("class", `clock-tick ${major ? "major" : "minor"}`);
+    marks.append(tick);
+  }
+
+  for (let hour = 1; hour <= 12; hour += 1) {
+    const angle = ((hour % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+    const numeral = document.createElementNS(svgNamespace, "text");
+    numeral.setAttribute("x", String(50 + Math.cos(angle) * 32.2));
+    numeral.setAttribute("y", String(50 + Math.sin(angle) * 32.2));
+    numeral.setAttribute("class", "clock-numeral");
+    numeral.textContent = String(hour);
+    numerals.append(numeral);
+  }
+
+  clockTicks.append(marks);
+  clockNumerals.append(numerals);
+}
+
+function renderAnalogHands() {
+  const istNow = new Date(Date.now() + 330 * 60 * 1000);
+  const hours = istNow.getUTCHours() % 12;
+  const minutes = istNow.getUTCMinutes();
+  const seconds = istNow.getUTCSeconds() + istNow.getUTCMilliseconds() / 1000;
+  const minuteAngle = (minutes + seconds / 60) * 6;
+  const hourAngle = (hours + minutes / 60 + seconds / 3600) * 30;
+
+  hourHand.setAttribute("transform", `rotate(${hourAngle} 50 50)`);
+  minuteHand.setAttribute("transform", `rotate(${minuteAngle} 50 50)`);
+  secondHand.setAttribute("transform", `rotate(${seconds * 6} 50 50)`);
+  analogAnimationFrame = window.requestAnimationFrame(renderAnalogHands);
+}
+
+function startAnalogAnimation() {
+  if (analogAnimationFrame === null && !clockView.hidden && body.dataset.clockStyle === "analog") {
+    renderAnalogHands();
+  }
+}
+
+function stopAnalogAnimation() {
+  if (analogAnimationFrame !== null) {
+    window.cancelAnimationFrame(analogAnimationFrame);
+    analogAnimationFrame = null;
+  }
+}
+
+function applyClockStyle(style) {
+  body.dataset.clockStyle = style;
+  const isAnalog = style === "analog";
+  timeDisplay.hidden = isAnalog;
+  analogClock.hidden = !isAnalog;
+
+  if (!clockView.hidden) {
+    pageTitle.textContent = isAnalog ? "IST Analog Clock" : "IST Flip Clock";
+  }
+
+  if (isAnalog && !clockView.hidden) {
+    startAnalogAnimation();
+  } else {
+    stopAnalogAnimation();
+  }
 }
 
 function updateClock() {
@@ -111,6 +200,7 @@ function applyPreferences() {
   const appearance = localStorage.getItem("clock-appearance");
   const theme = localStorage.getItem("clock-theme");
   const font = localStorage.getItem("clock-font");
+  const clockStyle = localStorage.getItem("clock-style");
 
   if (validAppearances.includes(appearance)) {
     body.dataset.appearance = appearance;
@@ -118,14 +208,23 @@ function applyPreferences() {
   if (validThemes.includes(theme)) {
     body.dataset.theme = theme;
   }
-  if (Object.hasOwn(fontStacks, font)) {
-    document.documentElement.style.setProperty("--font-stack", fontStacks[font]);
-  }
+  setFont(Object.hasOwn(fontStacks, font) ? font : "apple");
+  body.dataset.clockStyle = validClockStyles.includes(clockStyle) ? clockStyle : "digital";
 
   document.querySelector("#appearance-select").value = body.dataset.appearance;
   document.querySelector("#theme-select").value = body.dataset.theme;
   document.querySelector("#font-select").value = Object.hasOwn(fontStacks, font) ? font : "apple";
+  document.querySelector("#clock-style-select").value = body.dataset.clockStyle;
   document.querySelector("#time-format-select").value = hourCycle;
+}
+
+function setFont(font) {
+  if (!Object.hasOwn(fontStacks, font)) {
+    return;
+  }
+
+  document.documentElement.style.setProperty("--font-stack", fontStacks[font]);
+  body.dataset.font = font;
 }
 
 function timerDurationFromInputs() {
@@ -206,8 +305,14 @@ document.querySelector("#theme-select").addEventListener("change", (event) => {
 });
 document.querySelector("#font-select").addEventListener("change", (event) => {
   const font = event.currentTarget.value;
-  document.documentElement.style.setProperty("--font-stack", fontStacks[font]);
+  setFont(font);
   localStorage.setItem("clock-font", font);
+});
+document.querySelector("#clock-style-select").addEventListener("change", (event) => {
+  const style = validClockStyles.includes(event.currentTarget.value) ? event.currentTarget.value : "digital";
+  applyClockStyle(style);
+  renderClock(new Date());
+  localStorage.setItem("clock-style", style);
 });
 document.querySelector("#time-format-select").addEventListener("change", (event) => {
   hourCycle = event.currentTarget.value === "h12" ? "h12" : "h23";
@@ -220,9 +325,18 @@ modeToggle.addEventListener("click", () => {
   const showTimer = timerView.hidden;
   clockView.hidden = showTimer;
   timerView.hidden = !showTimer;
-  pageTitle.textContent = showTimer ? "Countdown Timer" : "IST Flip Clock";
+  pageTitle.textContent = showTimer
+    ? "Countdown Timer"
+    : body.dataset.clockStyle === "analog"
+      ? "IST Analog Clock"
+      : "IST Flip Clock";
   modeToggleLabel.textContent = showTimer ? "Clock" : "Timer";
   modeToggle.setAttribute("aria-label", showTimer ? "Show clock" : "Open timer");
+  if (showTimer) {
+    stopAnalogAnimation();
+  } else {
+    startAnalogAnimation();
+  }
 });
 
 timerStartButton.addEventListener("click", () => {
@@ -267,5 +381,7 @@ const savedZoom = Number(localStorage.getItem("clock-zoom"));
 pageZoom = Number.isFinite(savedZoom) && savedZoom >= zoomMin && savedZoom <= zoomMax ? savedZoom : 1;
 applyZoom();
 applyPreferences();
+createAnalogFace();
+applyClockStyle(body.dataset.clockStyle);
 updateClock();
 updateTimerFromInputs();
