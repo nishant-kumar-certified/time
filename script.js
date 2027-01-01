@@ -39,7 +39,7 @@ function updateClock() {
 
   Object.values(digitElements).forEach((element, index) => {
     if (element.textContent !== digits[index]) {
-      element.textContent = digits[index];
+      element.querySelector(".digit-value").textContent = digits[index];
       element.classList.remove("flip");
       void element.offsetWidth;
       element.classList.add("flip");

@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   background: #10121c;
   color: #f5f3f7;
   font-synthesis: none;
@@ -27,7 +27,7 @@ body {
 }
 
 .clock {
-  width: min(100%, 760px);
+  width: min(100%, 1040px);
   text-align: center;
 }
 
@@ -63,51 +63,83 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(5px, 1.2vw, 13px);
+  gap: clamp(5px, 1vw, 12px);
 }
 
 .time-group {
   display: flex;
-  gap: clamp(4px, 0.8vw, 9px);
+  gap: clamp(4px, 0.7vw, 9px);
 }
 
 .digit {
   position: relative;
   display: grid;
-  width: clamp(52px, 13vw, 112px);
-  aspect-ratio: 0.78;
+  width: clamp(56px, 9vw, 126px);
+  aspect-ratio: 0.76;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: 12px;
-  background: linear-gradient(145deg, #292536, #201e2a);
-  box-shadow: 0 12px 35px rgb(0 0 0 / 22%), inset 0 1px rgb(255 255 255 / 5%);
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgb(46 41 59 / 95%), rgb(27 26 38 / 96%));
+  box-shadow: 0 16px 42px rgb(0 0 0 / 26%), inset 0 1px rgb(255 255 255 / 8%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   color: #faf8ff;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(2.5rem, 10vw, 5.8rem);
+  font-size: clamp(3rem, 8vw, 7.2rem);
   font-weight: 500;
   line-height: 1;
 }
 
+.digit-value {
+  position: relative;
+  z-index: 1;
+  display: block;
+  transform: translateZ(0);
+}
+
+.digit::before {
+  position: absolute;
+  z-index: 0;
+  inset: -35%;
+  border-radius: 42% 58% 66% 34% / 48% 39% 61% 52%;
+  background:
+    radial-gradient(ellipse at 32% 38%, rgb(193 143 255 / 72%), transparent 37%),
+    radial-gradient(ellipse at 68% 64%, rgb(104 192 255 / 58%), transparent 43%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-12%, 16%, 0) scale(0.55) rotate(-18deg);
+}
+
 .digit::after {
   position: absolute;
+  z-index: 2;
   top: 50%;
   right: 0;
   left: 0;
   height: 1px;
-  background: rgb(10 9 15 / 46%);
+  background: rgb(10 9 15 / 38%);
   content: "";
 }
 
 .digit.flip {
-  animation: flip 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  transform-origin: center;
+  animation: digit-bloom 720ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.digit.flip::before {
+  animation: liquid-glow 840ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.digit.flip .digit-value {
+  animation: number-flow 620ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .separator {
   margin-top: -0.2em;
   color: #a58ac9;
-  font-size: clamp(2rem, 8vw, 4rem);
+  font-size: clamp(2.5rem, 7vw, 5rem);
   font-weight: 400;
 }
 
@@ -130,31 +162,87 @@ h1 {
   color: #b48aff;
 }
 
-@keyframes flip {
+@keyframes digit-bloom {
   0% {
-    transform: rotateX(0);
+    transform: scale3d(1, 1, 1);
   }
 
-  45% {
-    transform: rotateX(-88deg);
-  }
-
-  55% {
-    transform: rotateX(88deg);
+  42% {
+    transform: scale3d(1.055, 0.94, 1);
   }
 
   100% {
-    transform: rotateX(0);
+    transform: scale3d(1, 1, 1);
   }
 }
 
-@media (max-width: 420px) {
+@keyframes liquid-glow {
+  0% {
+    opacity: 0;
+    transform: translate3d(-12%, 16%, 0) scale(0.55) rotate(-18deg);
+  }
+
+  38% {
+    opacity: 0.82;
+    transform: translate3d(6%, -3%, 0) scale(1.08) rotate(9deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(18%, -12%, 0) scale(1.28) rotate(24deg);
+  }
+}
+
+@keyframes number-flow {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, 0.22em, 0) scale3d(0.78, 0.84, 1);
+  }
+
+  56% {
+    opacity: 1;
+    transform: translate3d(0, -0.035em, 0) scale3d(1.04, 1.08, 1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 16px 12px;
+  }
+
   .clock {
     width: 100%;
   }
 
+  h1 {
+    margin-bottom: 30px;
+  }
+
+  .time {
+    gap: clamp(2px, 0.7vw, 5px);
+  }
+
+  .time-group {
+    gap: clamp(2px, 0.5vw, 4px);
+  }
+
   .digit {
-    border-radius: 9px;
+    width: clamp(32px, 11.2vw, 54px);
+    border-radius: 10px;
+    font-size: clamp(1.75rem, 8vw, 3.25rem);
+  }
+
+  .separator {
+    font-size: clamp(1.7rem, 7vw, 2.5rem);
+  }
+
+  .date {
+    margin-top: 24px;
   }
 }
 
