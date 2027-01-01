@@ -1,11 +1,7 @@
 const timeZone = "Asia/Kolkata";
-const timeFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone,
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
+const storedTimeFormat = localStorage.getItem("clock-time-format");
+let hourCycle = storedTimeFormat === "h12" ? "h12" : "h23";
+let timeFormatter = createTimeFormatter(hourCycle);
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone,
   weekday: "long",
@@ -26,6 +22,8 @@ const body = document.body;
 const clockView = document.querySelector("#clock-view");
 const timerView = document.querySelector("#timer-view");
 const pageTitle = document.querySelector("#page-title");
+const timeDisplay = document.querySelector("#time-display");
+const dayPeriodElement = document.querySelector("#day-period");
 const modeToggle = document.querySelector("#mode-toggle");
 const modeToggleLabel = document.querySelector("#mode-toggle-label");
 const hourglass = document.querySelector("#hourglass");
@@ -36,6 +34,16 @@ const timerHoursInput = document.querySelector("#timer-hours");
 const timerMinutesInput = document.querySelector("#timer-minutes");
 const timerSecondsInput = document.querySelector("#timer-seconds");
 const timerInputs = [timerHoursInput, timerMinutesInput, timerSecondsInput];
+
+function createTimeFormatter(format) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: format,
+  });
+}
 
 const fontStacks = {
   apple: '"SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif',
@@ -66,8 +74,7 @@ function setClockDigits(digits) {
   });
 }
 
-function updateClock() {
-  const now = new Date();
+function renderClock(now) {
   const parts = Object.fromEntries(
     timeFormatter.formatToParts(now).map(({ type, value }) => [type, value]),
   );
@@ -79,7 +86,15 @@ function updateClock() {
     parts.second[0],
     parts.second[1],
   ]);
+  const is12Hour = hourCycle === "h12";
+  timeDisplay.dataset.format = is12Hour ? "h12" : "h23";
+  dayPeriodElement.hidden = !is12Hour;
+  dayPeriodElement.textContent = is12Hour ? parts.dayPeriod.toUpperCase() : "";
   dateElement.textContent = dateFormatter.format(now);
+}
+
+function updateClock() {
+  renderClock(new Date());
   window.setTimeout(updateClock, 1000 - (Date.now() % 1000));
 }
 
@@ -110,6 +125,7 @@ function applyPreferences() {
   document.querySelector("#appearance-select").value = body.dataset.appearance;
   document.querySelector("#theme-select").value = body.dataset.theme;
   document.querySelector("#font-select").value = Object.hasOwn(fontStacks, font) ? font : "apple";
+  document.querySelector("#time-format-select").value = hourCycle;
 }
 
 function timerDurationFromInputs() {
@@ -192,6 +208,12 @@ document.querySelector("#font-select").addEventListener("change", (event) => {
   const font = event.currentTarget.value;
   document.documentElement.style.setProperty("--font-stack", fontStacks[font]);
   localStorage.setItem("clock-font", font);
+});
+document.querySelector("#time-format-select").addEventListener("change", (event) => {
+  hourCycle = event.currentTarget.value === "h12" ? "h12" : "h23";
+  timeFormatter = createTimeFormatter(hourCycle);
+  localStorage.setItem("clock-time-format", hourCycle);
+  renderClock(new Date());
 });
 
 modeToggle.addEventListener("click", () => {

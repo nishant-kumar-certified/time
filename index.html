@@ -37,7 +37,7 @@
       <h1 id="page-title">IST Flip Clock</h1>
 
       <section class="clock-view" id="clock-view" aria-label="Current time in India Standard Time">
-        <div class="time">
+        <div class="time" id="time-display" data-format="24">
           <div class="time-group" aria-label="Hours">
             <span class="digit" id="hour-tens"><span class="digit-value">0</span></span>
             <span class="digit" id="hour-ones"><span class="digit-value">0</span></span>
@@ -52,6 +52,7 @@
             <span class="digit" id="second-tens"><span class="digit-value">0</span></span>
             <span class="digit" id="second-ones"><span class="digit-value">0</span></span>
           </div>
+          <span class="day-period" id="day-period" hidden></span>
         </div>
         <p class="date" id="date" aria-live="polite"></p>
         <p class="timezone">UTC+05:30 <span aria-hidden="true">·</span> Asia/Kolkata</p>
@@ -123,6 +124,13 @@
             <option value="modern">Modern sans</option>
             <option value="serif">Classic serif</option>
             <option value="mono">Monospace</option>
+          </select>
+        </label>
+        <label class="setting-field" for="time-format-select">
+          <span>Time format</span>
+          <select id="time-format-select">
+            <option value="h23">24-hour</option>
+            <option value="h12">12-hour (AM/PM)</option>
           </select>
         </label>
       </form>
